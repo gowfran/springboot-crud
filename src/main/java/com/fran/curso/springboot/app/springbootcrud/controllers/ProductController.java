@@ -23,8 +23,11 @@ public class ProductController {
 
     @GetMapping("/{id}") // maps HTTP GET requests to /api/products/{id} to the view() method
     public ResponseEntity<?> view(@PathVariable Long id){
-        Optional<Product> product = productService.findById(id);
-        return product.map(ResponseEntity::ok).orElseThrow(() -> new RuntimeException("Product not found"));
+        Optional<Product> optionalProduct = productService.findById(id);
+        if (optionalProduct.isPresent()) {
+            return ResponseEntity.ok(optionalProduct.orElseThrow());
+        }
+        return ResponseEntity.notFound().build();
     }
 
     @PostMapping // maps HTTP POST requests to the create() method
@@ -34,19 +37,18 @@ public class ProductController {
 
     @PutMapping("/{id}") // maps HTTP PUT requests to /api/products/{id} to the update() method
     public ResponseEntity<Product> update(@RequestBody Product product, @PathVariable Long id){
+        product.setId(id); // set the ID of the product to the path variable ID
         return ResponseEntity.status(HttpStatus.CREATED).body(productService.save(product));
     }
 
     @DeleteMapping("/{id}") // maps HTTP DELETE requests to /api/products/{id} to the delete() method
     public ResponseEntity<?> delete(@PathVariable Long id){
-        Optional<Product> product = productService.findById(id);
-        if (product.isPresent()) {
-            productService.delete(product.get());
-            // Return a 204 No Content response to indicate successful deletion
-            return ResponseEntity.ok().build();
-        } else {
-            // Return a 404 Not Found response if the product does not exist
-            return ResponseEntity.notFound().build();
-        }
+    Product product = new Product();
+    product.setId(id);
+    Optional<Product> optionalProduct = productService.delete(product);
+    if (optionalProduct.isPresent()) {
+        return ResponseEntity.ok(optionalProduct.orElseThrow());
+    }
+    return ResponseEntity.notFound().build();
     }
 }
