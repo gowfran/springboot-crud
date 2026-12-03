@@ -32,15 +32,29 @@ public class ProductServiceImpl implements ProductService {
         return productRepository.save(product);
     }
 
+    @Transactional
+    @Override
+    public Optional<Product> update(Long id, Product product) {
+        Optional<Product> optionalProduct = productRepository.findById(id);
+        if(optionalProduct.isPresent()) {
+            Product productDb = optionalProduct.get();
+            productDb.setName(product.getName());
+            productDb.setDescription(product.getDescription());
+            productDb.setPrice(product.getPrice());
+            return Optional.of(productRepository.save(productDb));
+        }
+        return optionalProduct;
+    }
+
     /**
      * Deletes a product from the database if it exists.
-     * @param product
+     * @param id
      * @return
      */
     @Transactional
     @Override
-    public Optional<Product> delete(Product product) {
-        Optional<Product> optionalProduct = productRepository.findById(product.getId());
+    public Optional<Product> delete(Long id) {
+        Optional<Product> optionalProduct = productRepository.findById(id);
         optionalProduct.ifPresent(productDb -> {
             productRepository.delete(productDb);
         });

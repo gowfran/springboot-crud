@@ -37,15 +37,16 @@ public class ProductController {
 
     @PutMapping("/{id}") // maps HTTP PUT requests to /api/products/{id} to the update() method
     public ResponseEntity<Product> update(@RequestBody Product product, @PathVariable Long id){
-        product.setId(id); // set the ID of the product to the path variable ID
-        return ResponseEntity.status(HttpStatus.CREATED).body(productService.save(product));
+        Optional<Product> optionalProduct = productService.update(id, product);
+        if(optionalProduct.isPresent()) {
+            return ResponseEntity.status(HttpStatus.CREATED).body(optionalProduct.orElseThrow());
+        }
+        return ResponseEntity.notFound().build();
     }
 
     @DeleteMapping("/{id}") // maps HTTP DELETE requests to /api/products/{id} to the delete() method
     public ResponseEntity<?> delete(@PathVariable Long id){
-    Product product = new Product();
-    product.setId(id);
-    Optional<Product> optionalProduct = productService.delete(product);
+    Optional<Product> optionalProduct = productService.delete(id);
     if (optionalProduct.isPresent()) {
         return ResponseEntity.ok(optionalProduct.orElseThrow());
     }
