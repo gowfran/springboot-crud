@@ -2,12 +2,16 @@ package com.fran.curso.springboot.app.springbootcrud.controllers;
 
 import com.fran.curso.springboot.app.springbootcrud.entities.Product;
 import com.fran.curso.springboot.app.springbootcrud.services.ProductService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @RestController
@@ -31,12 +35,18 @@ public class ProductController {
     }
 
     @PostMapping // maps HTTP POST requests to the create() method
-    public ResponseEntity<Product> create(@RequestBody Product product){
+    public ResponseEntity<?> create(@Valid @RequestBody Product product, BindingResult result){
+        if(result.hasFieldErrors()){
+            return validation(result);
+        }
         return ResponseEntity.status(HttpStatus.CREATED).body(productService.save(product));
     }
 
     @PutMapping("/{id}") // maps HTTP PUT requests to /api/products/{id} to the update() method
-    public ResponseEntity<Product> update(@RequestBody Product product, @PathVariable Long id){
+    public ResponseEntity<?> update(@Valid @RequestBody Product product, BindingResult result, @PathVariable Long id){ // BindingResult is used to check for validation errors and must be placed immediately after the @Valid parameter
+        if(result.hasFieldErrors()){
+            return validation(result);
+        }
         Optional<Product> optionalProduct = productService.update(id, product);
         if(optionalProduct.isPresent()) {
             return ResponseEntity.status(HttpStatus.CREATED).body(optionalProduct.orElseThrow());
@@ -51,5 +61,14 @@ public class ProductController {
         return ResponseEntity.ok(optionalProduct.orElseThrow());
     }
     return ResponseEntity.notFound().build();
+    }
+
+    private ResponseEntity<?> validation(BindingResult result) {
+        Map<String, String> errors = new HashMap<>();
+
+        result.getFieldErrors().forEach(err ->{
+            errors.put(err.getField(),"El campo " + err.getField() + " " + err.getDefaultMessage());
+        });
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errors);
     }
 }
