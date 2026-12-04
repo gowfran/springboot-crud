@@ -9,13 +9,13 @@ public class Product {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    @NotEmpty(message = "Name cannot be empty")
+    @NotEmpty(message = "{NotEmpty.product.name}")
     @Size(min = 3, max = 50, message = "Name must be between 3 and 50 characters")
     private String name;
-    @NotNull(message = "Price cannot be null")
-    @Min(500)
+    @NotNull(message = "{NotNull.product.price}")
+    @Min(message = "{Min.product.price}", value = 500)
     private Integer price;
-    @NotBlank(message = "Description cannot be empty")
+    @NotBlank(message = "{NotBlank.product.description}")
     private String description;
 
     public Long getId() {
