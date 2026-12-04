@@ -1,5 +1,6 @@
 package com.fran.curso.springboot.app.springbootcrud.controllers;
 
+import com.fran.curso.springboot.app.springbootcrud.ProductValidation;
 import com.fran.curso.springboot.app.springbootcrud.entities.Product;
 import com.fran.curso.springboot.app.springbootcrud.services.ProductService;
 import jakarta.validation.Valid;
@@ -19,6 +20,8 @@ import java.util.Optional;
 public class ProductController {
     @Autowired
     private ProductService productService;
+    @Autowired
+    private ProductValidation productValidation;
 
     @GetMapping // maps HTTP GET requests to the list() method
     public List<Product> list(){
@@ -36,6 +39,7 @@ public class ProductController {
 
     @PostMapping // maps HTTP POST requests to the create() method
     public ResponseEntity<?> create(@Valid @RequestBody Product product, BindingResult result){
+        productValidation.validate(product, result);
         if(result.hasFieldErrors()){
             return validation(result);
         }
@@ -44,6 +48,7 @@ public class ProductController {
 
     @PutMapping("/{id}") // maps HTTP PUT requests to /api/products/{id} to the update() method
     public ResponseEntity<?> update(@Valid @RequestBody Product product, BindingResult result, @PathVariable Long id){ // BindingResult is used to check for validation errors and must be placed immediately after the @Valid parameter
+        productValidation.validate(product, result);
         if(result.hasFieldErrors()){
             return validation(result);
         }
